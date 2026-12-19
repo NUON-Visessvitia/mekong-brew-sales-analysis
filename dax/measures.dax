@@ -1,0 +1,38 @@
+// Mekong Brew – DAX used in the Power BI report
+// Table: 'mekong_brew_cafe_sales 1'  (one row = one cup sold)
+
+// ---------- Measures ----------
+
+// Profit as a share of revenue (format: percentage)
+Profit Margin % =
+DIVIDE ( SUM ( 'mekong_brew_cafe_sales 1'[Profit] ), SUM ( 'mekong_brew_cafe_sales 1'[Sales] ) )
+
+// Real number of orders. Counting rows counts cups, because one order can hold several cups.
+Orders =
+DISTINCTCOUNT ( 'mekong_brew_cafe_sales 1'[OrderID] )
+
+// Average basket size
+Cups per Order =
+DIVIDE ( COUNTROWS ( 'mekong_brew_cafe_sales 1' ), [Orders] )
+
+// Unit economics
+Profit per Cup =
+DIVIDE ( SUM ( 'mekong_brew_cafe_sales 1'[Profit] ), COUNTROWS ( 'mekong_brew_cafe_sales 1' ) )
+
+// Average profit per month in the current filter context
+// (fair comparison between a 6-month and a 3-month period)
+Avg Monthly Profit =
+AVERAGEX (
+    VALUES ( 'mekong_brew_cafe_sales 1'[OrderDate].[Month] ),
+    CALCULATE ( SUM ( 'mekong_brew_cafe_sales 1'[Profit] ) )
+)
+
+// ---------- Calculated column ----------
+
+// Splits the data at the July price change
+Period =
+IF (
+    MONTH ( 'mekong_brew_cafe_sales 1'[OrderDate] ) >= 7,
+    "2. After price cut (Jul-Sep)",
+    "1. Before (Jan-Jun)"
+)
